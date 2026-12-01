@@ -1,3 +1,5 @@
+package inventory.main;
+
 import inventory.gui.LoginFrame;
 
 public class Main {
