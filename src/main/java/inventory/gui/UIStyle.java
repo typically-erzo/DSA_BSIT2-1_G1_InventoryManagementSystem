@@ -4,6 +4,7 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
+import java.awt.event.ActionListener;
 
 public class UIStyle {
     public static final Font LABEL_FONT = new Font("Segoe UI", Font.BOLD, 13);
@@ -41,6 +42,12 @@ public class UIStyle {
         field.setBorder(createFieldBorder());
     }
 
+    public static void styleComboBox(JComboBox<?> box) {
+        box.setFont(FIELD_FONT);
+        box.setBackground(Color.WHITE);
+        box.setForeground(new Color(15, 23, 42));
+    }
+
     public static void styleButton(JButton btn, Color bg) {
         btn.setFont(BUTTON_FONT);
         btn.setBackground(bg);
@@ -49,5 +56,40 @@ public class UIStyle {
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    // ---------- Shared component builders (used by all panels) ----------
+
+    public static JLabel addLabel(JPanel panel, String text, int x, int y, int width, int height) {
+        JLabel label = new JLabel(text);
+        label.setBounds(x, y, width, height);
+        label.setFont(LABEL_FONT);
+        label.setForeground(TEXT_DARK);
+        panel.add(label);
+        return label;
+    }
+
+    public static JTextField addTextField(JPanel panel, int x, int y, int width, int height) {
+        JTextField field = new JTextField();
+        field.setBounds(x, y, width, height);
+        styleTextField(field);
+        panel.add(field);
+        return field;
+    }
+
+    // A label followed by a text field on the same row
+    public static JTextField addLabeledField(JPanel panel, String text, int lblX, int y, int fieldX, int fieldW) {
+        addLabel(panel, text, lblX, y, 100, 28);
+        return addTextField(panel, fieldX, y, fieldW, 28);
+    }
+
+    public static JButton createButton(JPanel panel, String text, int x, int y, int w, int h,
+                                       Color bg, ActionListener listener) {
+        JButton btn = new JButton(text);
+        btn.setBounds(x, y, w, h);
+        styleButton(btn, bg);
+        btn.addActionListener(listener);
+        panel.add(btn);
+        return btn;
     }
 }
