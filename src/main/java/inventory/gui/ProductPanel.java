@@ -1,6 +1,7 @@
 package inventory.gui;
 
 import inventory.model.Product;
+import inventory.model.Supplier;
 import inventory.service.InventoryManager;
 
 import javax.swing.*;
@@ -11,12 +12,15 @@ import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProductPanel extends JPanel implements ActionListener {
     private JTable table;
     private DefaultTableModel tableModel;
-    private JTextField searchField, idField, nameField, categoryField, qtyField, supplierField, priceField;
+    private JTextField searchField, idField, nameField, categoryField, qtyField, priceField;
+    private JComboBox<String> supplierBox;
+    private List<String> supplierIds = new ArrayList<>(); // supplier IDs in the same order as the dropdown items
     private JButton searchButton, showAllButton, addButton, updateButton, deleteButton, sortBstButton, clearButton;
     private InventoryManager manager;
 
@@ -34,19 +38,12 @@ public class ProductPanel extends JPanel implements ActionListener {
     }
 
     private void initSearchBar() {
-        JLabel lblSearch = new JLabel("Search Product:");
-        lblSearch.setBounds(25, 15, 115, 30);
-        lblSearch.setFont(UIStyle.LABEL_FONT);
-        lblSearch.setForeground(UIStyle.TEXT_DARK);
-        add(lblSearch);
+        UIStyle.addLabel(this, "Search Product:", 25, 15, 115, 30);
 
-        searchField = new JTextField();
-        searchField.setBounds(140, 15, 280, 30);
-        UIStyle.styleTextField(searchField);
-        add(searchField);
+        searchField = UIStyle.addTextField(this, 140, 15, 280, 30);
 
-        searchButton = createButton("Search (BST)", 430, 15, 130, 30, new Color(37, 99, 235));
-        showAllButton = createButton("Show All", 570, 15, 110, 30, new Color(100, 116, 139));
+        searchButton = UIStyle.createButton(this, "Search (BST)", 430, 15, 130, 30, new Color(37, 99, 235), this);
+        showAllButton = UIStyle.createButton(this, "Show All", 570, 15, 110, 30, new Color(100, 116, 139), this);
     }
 
     private void initTable() {
@@ -74,47 +71,51 @@ public class ProductPanel extends JPanel implements ActionListener {
     }
 
     private void initFormFields() {
-        idField = addLabeledField("Product ID:", 25, 335, 135, 285);
-        nameField = addLabeledField("Name:", 485, 335, 595, 285);
-        categoryField = addLabeledField("Category:", 25, 378, 135, 285);
-        qtyField = addLabeledField("Quantity:", 485, 378, 595, 285);
-        supplierField = addLabeledField("Supplier ID:", 25, 421, 135, 285);
-        priceField = addLabeledField("Price ($):", 485, 421, 595, 285);
+        idField = UIStyle.addLabeledField(this, "Product ID:", 25, 335, 135, 285);
+        nameField = UIStyle.addLabeledField(this, "Name:", 485, 335, 595, 285);
+        categoryField = UIStyle.addLabeledField(this, "Category:", 25, 378, 135, 285);
+        qtyField = UIStyle.addLabeledField(this, "Quantity:", 485, 378, 595, 285);
+        UIStyle.addLabel(this, "Supplier:", 25, 421, 100, 28);
+        supplierBox = new JComboBox<>();
+        supplierBox.setBounds(135, 421, 285, 28);
+        UIStyle.styleComboBox(supplierBox);
+        add(supplierBox);
+        priceField = UIStyle.addLabeledField(this, "Price ($):", 485, 421, 595, 285);
     }
 
     private void initActionButtons() {
-        addButton = createButton("Add Product", 25, 480, 150, 36, new Color(16, 185, 129));
-        updateButton = createButton("Update Selected", 188, 480, 155, 36, new Color(37, 99, 235));
-        deleteButton = createButton("Delete Product", 356, 480, 150, 36, new Color(220, 38, 38));
-        sortBstButton = createButton("Sort by Price (BST)", 519, 480, 180, 36, new Color(124, 58, 237));
-        clearButton = createButton("Clear Form", 712, 480, 140, 36, new Color(100, 116, 139));
-    }
-
-    private JTextField addLabeledField(String text, int lblX, int y, int fieldX, int fieldW) {
-        JLabel label = new JLabel(text);
-        label.setBounds(lblX, y, 100, 28);
-        label.setFont(UIStyle.LABEL_FONT);
-        label.setForeground(UIStyle.TEXT_DARK);
-        add(label);
-
-        JTextField field = new JTextField();
-        field.setBounds(fieldX, y, fieldW, 28);
-        UIStyle.styleTextField(field);
-        add(field);
-        return field;
-    }
-
-    private JButton createButton(String text, int x, int y, int w, int h, Color bg) {
-        JButton btn = new JButton(text);
-        btn.setBounds(x, y, w, h);
-        UIStyle.styleButton(btn, bg);
-        btn.addActionListener(this);
-        add(btn);
-        return btn;
+        addButton = UIStyle.createButton(this, "Add Product", 25, 480, 150, 36, new Color(16, 185, 129), this);
+        updateButton = UIStyle.createButton(this, "Update Selected", 188, 480, 155, 36, new Color(37, 99, 235), this);
+        deleteButton = UIStyle.createButton(this, "Delete Product", 356, 480, 150, 36, new Color(220, 38, 38), this);
+        sortBstButton = UIStyle.createButton(this, "Sort by Price (BST)", 519, 480, 180, 36, new Color(124, 58, 237), this);
+        clearButton = UIStyle.createButton(this, "Clear Form", 712, 480, 140, 36, new Color(100, 116, 139), this);
     }
 
     public void refreshTable() {
+        loadSupplierChoices();
         loadRows(manager.getAllProducts());
+    }
+
+    // Fills the dropdown from the suppliers in the manager (hash table), keeping the current choice if it still exists
+    private void loadSupplierChoices() {
+        String previous = getSelectedSupplierId();
+        supplierBox.removeAllItems();
+        supplierIds.clear();
+        for (Supplier s : manager.getAllSuppliers()) {
+            supplierIds.add(s.getId());
+            supplierBox.addItem(s.getId() + " - " + s.getName());
+        }
+        selectSupplier(previous);
+    }
+
+    private String getSelectedSupplierId() {
+        int index = supplierBox.getSelectedIndex();
+        return (index >= 0 && index < supplierIds.size()) ? supplierIds.get(index) : "";
+    }
+
+    // Selects the dropdown item for this supplier ID (or nothing if it is not in the list)
+    private void selectSupplier(String supplierId) {
+        supplierBox.setSelectedIndex(supplierIds.indexOf(supplierId));
     }
 
     private void loadRows(List<Product> products) {
@@ -134,7 +135,7 @@ public class ProductPanel extends JPanel implements ActionListener {
             categoryField.setText(String.valueOf(tableModel.getValueAt(row, 2)));
             qtyField.setText(String.valueOf(tableModel.getValueAt(row, 3)));
             Object sup = tableModel.getValueAt(row, 4);
-            supplierField.setText(sup == null ? "" : sup.toString());
+            selectSupplier(sup == null ? "" : sup.toString());
             priceField.setText(String.valueOf(tableModel.getValueAt(row, 5)));
             idField.setEnabled(false);
             idField.setBackground(new Color(226, 232, 240));
@@ -243,14 +244,19 @@ public class ProductPanel extends JPanel implements ActionListener {
         String id = idField.getText().trim();
         String name = nameField.getText().trim();
         String category = categoryField.getText().trim();
-        String supplierId = supplierField.getText().trim();
+        String supplierId = getSelectedSupplierId();
         String qtyStr = qtyField.getText().trim();
         String priceStr = priceField.getText().trim();
 
+        if (supplierIds.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No suppliers registered yet.\nPlease add a supplier in the Suppliers Directory tab first.", "No Suppliers", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+
         if (id.isEmpty() || name.isEmpty() || category.isEmpty() || supplierId.isEmpty() || qtyStr.isEmpty() || priceStr.isEmpty()) {
             String msg = isUpdate
-                    ? "Select a product from the table to update, and make sure all fields are filled."
-                    : "Please fill in all text fields before adding a product.";
+                    ? "Select a product from the table to update, and make sure all fields (including the supplier) are filled."
+                    : "Please fill in all fields, including the supplier dropdown, before adding a product.";
             JOptionPane.showMessageDialog(this, msg, "Validation Error", JOptionPane.WARNING_MESSAGE);
             return null;
         }
@@ -288,7 +294,7 @@ public class ProductPanel extends JPanel implements ActionListener {
         nameField.setText("");
         categoryField.setText("");
         qtyField.setText("");
-        supplierField.setText("");
+        supplierBox.setSelectedIndex(-1);
         priceField.setText("");
         table.clearSelection();
     }

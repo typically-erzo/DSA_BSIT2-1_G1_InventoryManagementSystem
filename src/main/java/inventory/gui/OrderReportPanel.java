@@ -54,39 +54,16 @@ public class OrderReportPanel extends JPanel implements ActionListener {
     }
 
     private void initFormFields() {
-        prodIdField = addLabeledField("Product ID:", 25, 340, 135, 285);
-        qtyField = addLabeledField("Quantity:", 485, 340, 595, 285);
-        costField = addLabeledField("Total Cost ($):", 25, 385, 135, 285);
+        prodIdField = UIStyle.addLabeledField(this, "Product ID:", 25, 340, 135, 285);
+        qtyField = UIStyle.addLabeledField(this, "Quantity:", 485, 340, 595, 285);
+        costField = UIStyle.addLabeledField(this, "Total Cost ($):", 25, 385, 135, 285);
     }
 
     private void initActionButtons() {
-        orderButton = createButton("Place Stock Order", 25, 445, 180, 36, new Color(16, 185, 129));
-        refreshButton = createButton("Restock Orders", 220, 445, 165, 36, new Color(37, 99, 235));
-        lowStockButton = createButton("Low-Stock Report", 400, 445, 175, 36, new Color(217, 119, 6));
-        cancelButton = createButton("Cancel Order", 590, 445, 165, 36, new Color(220, 38, 38));
-    }
-
-    private JTextField addLabeledField(String text, int lblX, int y, int fieldX, int fieldW) {
-        JLabel label = new JLabel(text);
-        label.setBounds(lblX, y, 100, 28);
-        label.setFont(UIStyle.LABEL_FONT);
-        label.setForeground(UIStyle.TEXT_DARK);
-        add(label);
-
-        JTextField field = new JTextField();
-        field.setBounds(fieldX, y, fieldW, 28);
-        UIStyle.styleTextField(field);
-        add(field);
-        return field;
-    }
-
-    private JButton createButton(String text, int x, int y, int w, int h, Color bg) {
-        JButton btn = new JButton(text);
-        btn.setBounds(x, y, w, h);
-        UIStyle.styleButton(btn, bg);
-        btn.addActionListener(this);
-        add(btn);
-        return btn;
+        orderButton = UIStyle.createButton(this, "Place Stock Order", 25, 445, 180, 36, new Color(16, 185, 129), this);
+        refreshButton = UIStyle.createButton(this, "Restock Orders", 220, 445, 165, 36, new Color(37, 99, 235), this);
+        lowStockButton = UIStyle.createButton(this, "Low-Stock Report", 400, 445, 175, 36, new Color(217, 119, 6), this);
+        cancelButton = UIStyle.createButton(this, "Cancel Order", 590, 445, 165, 36, new Color(220, 38, 38), this);
     }
 
     public void refreshTable() {

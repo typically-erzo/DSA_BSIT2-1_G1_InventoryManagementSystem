@@ -36,19 +36,12 @@ public class SupplierPanel extends JPanel implements ActionListener {
     }
 
     private void initSearchBar() {
-        JLabel lblSearch = new JLabel("Search Supplier:");
-        lblSearch.setBounds(25, 15, 115, 30);
-        lblSearch.setFont(UIStyle.LABEL_FONT);
-        lblSearch.setForeground(UIStyle.TEXT_DARK);
-        add(lblSearch);
+        UIStyle.addLabel(this, "Search Supplier:", 25, 15, 115, 30);
 
-        searchField = new JTextField();
-        searchField.setBounds(140, 15, 280, 30);
-        UIStyle.styleTextField(searchField);
-        add(searchField);
+        searchField = UIStyle.addTextField(this, 140, 15, 280, 30);
 
-        searchButton = createButton("Search (Hash)", 430, 15, 135, 30, new Color(37, 99, 235));
-        showAllButton = createButton("Show All", 575, 15, 110, 30, new Color(100, 116, 139));
+        searchButton = UIStyle.createButton(this, "Search (Hash)", 430, 15, 135, 30, new Color(37, 99, 235), this);
+        showAllButton = UIStyle.createButton(this, "Show All", 575, 15, 110, 30, new Color(100, 116, 139), this);
     }
 
     private void initTable() {
@@ -76,40 +69,17 @@ public class SupplierPanel extends JPanel implements ActionListener {
     }
 
     private void initFormFields() {
-        idField = addLabeledField("Supplier ID:", 25, 340, 135, 300);
-        nameField = addLabeledField("Name:", 485, 340, 595, 300);
-        contactField = addLabeledField("Contact:", 25, 385, 135, 300);
-        addressField = addLabeledField("Address:", 485, 385, 595, 300);
+        idField = UIStyle.addLabeledField(this, "Supplier ID:", 25, 340, 135, 300);
+        nameField = UIStyle.addLabeledField(this, "Name:", 485, 340, 595, 300);
+        contactField = UIStyle.addLabeledField(this, "Contact:", 25, 385, 135, 300);
+        addressField = UIStyle.addLabeledField(this, "Address:", 485, 385, 595, 300);
     }
 
     private void initActionButtons() {
-        addButton = createButton("Add Supplier", 25, 445, 160, 36, new Color(16, 185, 129));
-        updateButton = createButton("Update Selected", 200, 445, 165, 36, new Color(37, 99, 235));
-        deleteButton = createButton("Delete Supplier", 380, 445, 160, 36, new Color(220, 38, 38));
-        clearButton = createButton("Clear Form", 555, 445, 140, 36, new Color(100, 116, 139));
-    }
-
-    private JTextField addLabeledField(String text, int lblX, int y, int fieldX, int fieldW) {
-        JLabel label = new JLabel(text);
-        label.setBounds(lblX, y, 100, 28);
-        label.setFont(UIStyle.LABEL_FONT);
-        label.setForeground(UIStyle.TEXT_DARK);
-        add(label);
-
-        JTextField field = new JTextField();
-        field.setBounds(fieldX, y, fieldW, 28);
-        UIStyle.styleTextField(field);
-        add(field);
-        return field;
-    }
-
-    private JButton createButton(String text, int x, int y, int w, int h, Color bg) {
-        JButton btn = new JButton(text);
-        btn.setBounds(x, y, w, h);
-        UIStyle.styleButton(btn, bg);
-        btn.addActionListener(this);
-        add(btn);
-        return btn;
+        addButton = UIStyle.createButton(this, "Add Supplier", 25, 445, 160, 36, new Color(16, 185, 129), this);
+        updateButton = UIStyle.createButton(this, "Update Selected", 200, 445, 165, 36, new Color(37, 99, 235), this);
+        deleteButton = UIStyle.createButton(this, "Delete Supplier", 380, 445, 160, 36, new Color(220, 38, 38), this);
+        clearButton = UIStyle.createButton(this, "Clear Form", 555, 445, 140, 36, new Color(100, 116, 139), this);
     }
 
     public void refreshTable() {
@@ -181,7 +151,7 @@ public class SupplierPanel extends JPanel implements ActionListener {
 
         try {
             manager.addSupplier(s);
-            refreshTable();
+            syncPanels();
             clearForm();
             JOptionPane.showMessageDialog(this, "Supplier added successfully.");
         } catch (SQLException ex) {
@@ -199,7 +169,7 @@ public class SupplierPanel extends JPanel implements ActionListener {
 
         try {
             boolean updated = manager.updateSupplier(s);
-            refreshTable();
+            syncPanels();
             clearForm();
             if (updated) {
                 JOptionPane.showMessageDialog(this, "Supplier updated successfully.");
@@ -223,11 +193,7 @@ public class SupplierPanel extends JPanel implements ActionListener {
         try {
             boolean deleted = manager.deleteSupplier(id);
             clearForm();
-            if (mainFrame != null) {
-                mainFrame.refreshAllPanels();
-            } else {
-                refreshTable();
-            }
+            syncPanels();
             if (deleted) {
                 JOptionPane.showMessageDialog(this, "Supplier deleted successfully.");
             } else {
@@ -266,5 +232,14 @@ public class SupplierPanel extends JPanel implements ActionListener {
         contactField.setText("");
         addressField.setText("");
         table.clearSelection();
+    }
+
+    // Refreshes every tab (the Products tab's supplier dropdown depends on this list)
+    private void syncPanels() {
+        if (mainFrame != null) {
+            mainFrame.refreshAllPanels();
+        } else {
+            refreshTable();
+        }
     }
 }
