@@ -38,7 +38,8 @@ public class SupplierRegistryService {
         }
     }
 
-    public void updateSupplier(Supplier s) throws SQLException {
+    // @return true if a row was updated, false if no supplier has that ID.
+    public boolean updateSupplier(Supplier s) throws SQLException {
         String query = "UPDATE suppliers SET name=?, contact_info=?, address=? WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -46,16 +47,17 @@ public class SupplierRegistryService {
             pstmt.setString(2, s.getContactInfo());
             pstmt.setString(3, s.getAddress());
             pstmt.setString(4, s.getId());
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() > 0;
         }
     }
 
-    public void deleteSupplier(String id) throws SQLException {
+    // return true if a row was deleted, false if no supplier has that ID. 
+    public boolean deleteSupplier(String id) throws SQLException {
         String query = "DELETE FROM suppliers WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, id);
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() > 0;
         }
     }
 }
