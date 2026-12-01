@@ -3,7 +3,6 @@ package inventory.gui;
 import inventory.model.Product;
 import inventory.model.StockOrder;
 import inventory.service.InventoryManager;
-import inventory.service.StockReportService;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -202,7 +201,7 @@ public class OrderReportPanel extends JPanel implements ActionListener {
                 JOptionPane.showMessageDialog(this, "Order #" + orderId + " no longer exists. Nothing was cancelled.", "Not Found", JOptionPane.WARNING_MESSAGE);
             }
         } catch (SQLException ex) {
-            if (ex.getErrorCode() == StockReportService.ERR_INSUFFICIENT_STOCK) {
+            if (ex.getErrorCode() == InventoryManager.ERR_INSUFFICIENT_STOCK) {
                 JOptionPane.showMessageDialog(this, "Cannot cancel Order #" + orderId + " because " + productId + " no longer has enough stock to reverse it.", "Insufficient Stock", JOptionPane.WARNING_MESSAGE);
             } else {
                 JOptionPane.showMessageDialog(this, "Error cancelling order: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);

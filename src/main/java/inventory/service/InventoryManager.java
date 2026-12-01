@@ -23,6 +23,7 @@ public class InventoryManager {
     public static final int ERR_DUPLICATE_KEY = 1062;
     public static final int ERR_PARENT_MISSING = 1452;
     public static final int ERR_STILL_REFERENCED = 1451;
+    public static final int ERR_INSUFFICIENT_STOCK = StockReportService.ERR_INSUFFICIENT_STOCK;
 
     private InventoryLinkedList productList;
     private ProductBST productBST;
