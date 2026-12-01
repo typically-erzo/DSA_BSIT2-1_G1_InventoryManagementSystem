@@ -1,17 +1,28 @@
 package inventory.gui;
 
+import inventory.service.InventoryManager;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.SQLException;
 
 public class MainFrame extends JFrame implements ActionListener {
     private JTabbedPane tabbedPane;
     private ProductPanel productPanel;
     private SupplierPanel supplierPanel;
     private OrderReportPanel orderReportPanel;
+    private InventoryManager manager;
 
     public MainFrame() {
+        manager = new InventoryManager();
+        try {
+            manager.loadFromDatabase();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Error initializing data: " + e.getMessage(), "Database Error", JOptionPane.ERROR_MESSAGE);
+        }
+
         setTitle("Inventory Management System - Dashboard");
         setSize(980, 750);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -44,9 +55,9 @@ public class MainFrame extends JFrame implements ActionListener {
         tabbedPane.setBackground(Color.WHITE);
         tabbedPane.setForeground(new Color(30, 41, 55));
 
-        productPanel = new ProductPanel();
-        supplierPanel = new SupplierPanel(this);
-        orderReportPanel = new OrderReportPanel(this);
+        productPanel = new ProductPanel(manager);
+        supplierPanel = new SupplierPanel(this, manager);
+        orderReportPanel = new OrderReportPanel(this, manager);
 
         tabbedPane.addTab("  Products & Inventory  ", productPanel);
         tabbedPane.addTab("  Suppliers Directory  ", supplierPanel);
@@ -55,7 +66,7 @@ public class MainFrame extends JFrame implements ActionListener {
         add(tabbedPane);
     }
 
-    public void refreshDependentPanel() {
+    public void refreshAllPanels() {
         productPanel.refreshTable();
         supplierPanel.refreshTable();
         orderReportPanel.refreshTable();

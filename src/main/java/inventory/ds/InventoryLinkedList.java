@@ -56,6 +56,18 @@ public class InventoryLinkedList {
         return false;
     }
 
+    // Returns the product with this ID, or null if it is not in the list
+    public Product find(String productId) {
+        Node current = head;
+        while (current != null) {
+            if (current.product.getId().equals(productId)) {
+                return current.product;
+            }
+            current = current.next;
+        }
+        return null;
+    }
+
     public List<Product> toList() {
         List<Product> list = new ArrayList<>();
         Node current = head;
@@ -70,4 +82,3 @@ public class InventoryLinkedList {
         return size;
     }
 }
-
