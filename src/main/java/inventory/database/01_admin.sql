@@ -17,24 +17,26 @@ CREATE TABLE suppliers (
 );
 
 -- Products table
+-- A supplier cannot be deleted while products still reference it (error 1451).
 CREATE TABLE products (
     id VARCHAR(50) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     category VARCHAR(50) NOT NULL,
     quantity INT NOT NULL,
-    supplier_id VARCHAR(50),
+    supplier_id VARCHAR(50) NOT NULL,
     price DECIMAL(10,2) NOT NULL,
-    FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE SET NULL
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE RESTRICT
 );
 
 -- Stock Orders table
+-- A product cannot be deleted while it has order history (error 1451).
 CREATE TABLE stock_orders (
     order_id INT AUTO_INCREMENT PRIMARY KEY,
-    product_id VARCHAR(50),
+    product_id VARCHAR(50) NOT NULL,
     quantity INT NOT NULL,
     total_cost DECIMAL(10,2) NOT NULL,
     order_date DATE NOT NULL,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
 );
 
 -- Users / Admin table
@@ -47,5 +49,3 @@ CREATE TABLE users (
 
 -- Pre-seed strictly the default admin
 INSERT INTO users (username, password, role) VALUES ('admin', 'admin123', 'ADMIN');
-
-
