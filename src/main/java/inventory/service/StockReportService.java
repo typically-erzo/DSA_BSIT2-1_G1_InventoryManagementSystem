@@ -1,6 +1,6 @@
 package inventory.service;
 
-import inventory.database.DBConnection;
+import inventorydb.sql.DBConnection;
 import inventory.model.StockOrder;
 import java.sql.*;
 import java.util.ArrayList;

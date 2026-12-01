@@ -1,6 +1,6 @@
 package inventory.service;
 
-import inventory.database.DBConnection;
+import inventorydb.sql.DBConnection;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
