@@ -1,21 +1,21 @@
 package inventory.gui;
 
-import inventory.database.DBConnection;
+import inventory.service.AuthService;
 import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 
 public class LoginFrame extends JFrame implements ActionListener {
     private JTextField userField;
     private JPasswordField passField;
     private JButton loginButton;
+    private AuthService authService;
 
     public LoginFrame() {
+        authService = new AuthService();
+
         setTitle("Inventory Management System - Login");
         setSize(450, 330);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -102,13 +102,8 @@ public class LoginFrame extends JFrame implements ActionListener {
                 return;
             }
 
-            try (Connection conn = DBConnection.getConnection();
-                PreparedStatement pstmt = conn.prepareStatement("SELECT * FROM users WHERE username=? AND password=?")) {
-                pstmt.setString(1, username);
-                pstmt.setString(2, password);
-                ResultSet rs = pstmt.executeQuery();
-
-                if (rs.next()) {
+            try {
+                if (authService.login(username, password)) {
                     JOptionPane.showMessageDialog(this, "Login successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                     new MainFrame().setVisible(true);
                     this.dispose();
