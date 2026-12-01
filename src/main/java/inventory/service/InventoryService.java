@@ -42,7 +42,8 @@ public class InventoryService {
         }
     }
 
-    public void updateProduct(Product p) throws SQLException {
+    // return true if a row was updated, false if no product has that ID.
+    public boolean updateProduct(Product p) throws SQLException {
         String query = "UPDATE products SET name=?, category=?, quantity=?, supplier_id=?, price=? WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -52,16 +53,17 @@ public class InventoryService {
             pstmt.setString(4, p.getSupplierId());
             pstmt.setDouble(5, p.getPrice());
             pstmt.setString(6, p.getId());
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() > 0;
         }
     }
 
-    public void deleteProduct(String id) throws SQLException {
+    // true if a row was deleted, false if no product has that ID. 
+    public boolean deleteProduct(String id) throws SQLException {
         String query = "DELETE FROM products WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, id);
-            pstmt.executeUpdate();
+            return pstmt.executeUpdate() > 0;
         }
     }
 }
