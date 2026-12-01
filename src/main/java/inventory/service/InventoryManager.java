@@ -83,10 +83,9 @@ public class InventoryManager {
 
         try {
             double targetPrice = Double.parseDouble(query);
-            Product priceMatch = productBST.searchByPrice(targetPrice);
-            if (priceMatch != null) {
-                results.add(priceMatch);
-                return results;
+            List<Product> priceMatches = productBST.searchAllByPrice(targetPrice);
+            if (!priceMatches.isEmpty()) {
+                return priceMatches;
             }
         } catch (NumberFormatException ignored) {
             // not a number, so search by category/ID/name instead
