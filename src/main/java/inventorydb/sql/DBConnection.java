@@ -1,4 +1,4 @@
-package inventory.database;
+package inventorydb.sql;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
