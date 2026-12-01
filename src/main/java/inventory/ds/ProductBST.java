@@ -32,7 +32,7 @@ public class ProductBST {
         return current;
     }
 
-    // O(log n) direct binary search by exact price
+    // O(log n) direct binary search by exact price (returns first match)
     public Product searchByPrice(double targetPrice) {
         return searchPriceRec(root, targetPrice);
     }
@@ -47,6 +47,28 @@ public class ProductBST {
         return targetPrice < current.data.getPrice()
                 ? searchPriceRec(current.left, targetPrice)
                 : searchPriceRec(current.right, targetPrice);
+    }
+
+    // O(log n) binary search returning all products with the exact target price
+    public List<Product> searchAllByPrice(double targetPrice) {
+        List<Product> matches = new ArrayList<>();
+        searchAllPriceRec(root, targetPrice, matches);
+        return matches;
+    }
+
+    private void searchAllPriceRec(Node current, double targetPrice, List<Product> matches) {
+        if (current == null) {
+            return;
+        }
+        int cmp = Double.compare(targetPrice, current.data.getPrice());
+        if (cmp == 0) {
+            matches.add(current.data);
+            searchAllPriceRec(current.right, targetPrice, matches);
+        } else if (cmp < 0) {
+            searchAllPriceRec(current.left, targetPrice, matches);
+        } else {
+            searchAllPriceRec(current.right, targetPrice, matches);
+        }
     }
 
     // Search products matching a category through BST traversal
