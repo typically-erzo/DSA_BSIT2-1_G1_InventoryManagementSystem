@@ -16,8 +16,10 @@ public class SupplierHashTable {
         }
     }
 
+    // Masking the sign bit guarantees a non-negative index
+    // (Math.abs(Integer.MIN_VALUE) is still negative).
     private int hash(String key) {
-        return Math.abs(key.hashCode()) % CAPACITY;
+        return (key.hashCode() & 0x7fffffff) % CAPACITY;
     }
 
     public void put(Supplier supplier) {
@@ -62,4 +64,3 @@ public class SupplierHashTable {
         return all;
     }
 }
-
